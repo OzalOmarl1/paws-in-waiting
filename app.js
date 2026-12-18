@@ -137,7 +137,7 @@ let ledger = readLedger();
 
 const DEMO_PETS = [
   { id: 'bobo', name: 'Bobo', type: 1, age: 30, breed1: 307, breed2: 0, gender: 1, color1: 1, color2: 7, color3: 0, maturity: 2, fur: 1,
-    vaccinated: 1, dewormed: 1, sterilized: 1, health: 1, quantity: 1, fee: 0, state: 41326, photos: 1, videos: 0,
+    vaccinated: 1, dewormed: 1, sterilized: 1, health: 1, quantity: 1, fee: 0, state: 41326, photos: 6, videos: 1,
     description: 'Bobo was found near a construction site. He is shy with strangers at first but very loyal once he knows you. Vaccinated and neutered.' },
   { id: 'kiki', name: 'Kiki', type: 2, age: 2, breed1: 265, breed2: 0, gender: 2, color1: 6, color2: 7, color3: 0, maturity: 2, fur: 1,
     vaccinated: 2, dewormed: 1, sterilized: 2, health: 1, quantity: 1, fee: 0, state: 41401, photos: 5, videos: 1,
@@ -145,9 +145,9 @@ const DEMO_PETS = [
   { id: 'tiger', name: 'Tiger', type: 2, age: 48, breed1: 299, breed2: 0, gender: 1, color1: 3, color2: 0, color3: 0, maturity: 2, fur: 1,
     vaccinated: 1, dewormed: 1, sterilized: 1, health: 2, quantity: 1, fee: 0, state: 41324, photos: 1, videos: 0,
     description: 'Older boy with a healed leg injury. Calm and quiet.' },
-  { id: 'snow', name: 'Snow', type: 1, age: 10, breed1: 307, breed2: 0, gender: 2, color1: 7, color2: 0, color3: 0, maturity: 3, fur: 2,
-    vaccinated: 1, dewormed: 1, sterilized: 2, health: 1, quantity: 1, fee: 100, state: 41332, photos: 2, videos: 0,
-    description: 'Snow needs a home with a yard. She is energetic and needs daily walks.' },
+  { id: 'snow', name: 'Snow', type: 1, age: 6, breed1: 307, breed2: 0, gender: 2, color1: 7, color2: 0, color3: 0, maturity: 2, fur: 2,
+    vaccinated: 1, dewormed: 1, sterilized: 2, health: 1, quantity: 1, fee: 0, state: 41326, photos: 5, videos: 1,
+    description: 'Snow is a gentle, playful young dog who loves walks. Vaccinated and dewormed, friendly with other dogs and kids, toilet trained.' },
   { id: 'litter-ipoh', name: 'Three kittens from Ipoh', type: 2, age: 1, breed1: 265, breed2: 0, gender: 3, color1: 2, color2: 1, color3: 0, maturity: 2, fur: 1,
     vaccinated: 2, dewormed: 2, sterilized: 2, health: 1, quantity: 3, fee: 0, state: 41330, photos: 6, videos: 1,
     description: 'Three cute kittens found in a box. Healthy, eating well, litter trained. Can be adopted together or separately.' },
@@ -157,9 +157,9 @@ const DEMO_PETS = [
   { id: 'mochi', name: 'Mochi', type: 2, age: 8, breed1: 266, breed2: 0, gender: 2, color1: 5, color2: 7, color3: 0, maturity: 2, fur: 2,
     vaccinated: 1, dewormed: 1, sterilized: 1, health: 1, quantity: 1, fee: 50, state: 41327, photos: 4, videos: 0,
     description: 'Sweet and gentle girl, spayed and vaccinated. Gets along with other cats. Toilet trained.' },
-  { id: 'rocky', name: 'Rocky', type: 1, age: 18, breed1: 307, breed2: 307, gender: 1, color1: 2, color2: 3, color3: 0, maturity: 2, fur: 1,
-    vaccinated: 3, dewormed: 3, sterilized: 2, health: 1, quantity: 1, fee: 0, state: 41336, photos: 1, videos: 0,
-    description: 'Friendly dog found at a petrol station.' },
+  { id: 'rocky', name: 'Rocky', type: 1, age: 5, breed1: 307, breed2: 0, gender: 1, color1: 2, color2: 3, color3: 0, maturity: 2, fur: 1,
+    vaccinated: 2, dewormed: 1, sterilized: 2, health: 1, quantity: 1, fee: 0, state: 41336, photos: 3, videos: 0,
+    description: 'Friendly young dog found at a petrol station. Dewormed, good with kids, learning to walk on a leash.' },
 ];
 
 function raised(id) {

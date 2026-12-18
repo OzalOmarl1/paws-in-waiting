@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paws in Waiting: sponsor the pets who wait longest</title>
+  <meta name="description" content="A free, browser-only tool that spots rescue pets likely to wait 100+ days for a home and lets donors sponsor their care.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="#queue">Paws in Waiting</a>
+      <nav aria-label="Main">
+        <a href="#queue">Sponsor queue</a>
+        <a href="#list">List a pet</a>
+        <a href="#how">How it works</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="demo-banner" role="note">
+    Demo build for the PetFinder.my AI Fur Good hackathon. Payments are simulated and no money moves.
+    The pets in the queue are made up; the risk model is real and runs in your browser.
+  </div>
+
+  <main class="wrap">
+    <p id="load-error" class="alert" hidden></p>
+
+    <!-- Sponsor queue -->
+    <section id="queue" aria-labelledby="queue-title">
+      <div class="section-head">
+        <h1 id="queue-title">Pets most likely to wait 100+ days</h1>
+        <p class="lead">
+          Most rescue pets find a home within a month or two. These are the ones our model expects to wait much longer,
+          and every extra week is food, litter and vet care someone has to pay for. Pick one and cover part of their wait.
+        </p>
+      </div>
+      <div class="queue-tools">
+        <label>Show
+          <select id="filter-type">
+            <option value="all">cats and dogs</option>
+            <option value="2">cats</option>
+            <option value="1">dogs</option>
+          </select>
+        </label>
+        <span class="muted" id="queue-count"></span>
+      </div>
+      <div id="cards" class="cards" aria-live="polite"></div>
+    </section>
+
+    <!-- Rescuer form -->
+    <section id="list" aria-labelledby="list-title">
+      <div class="section-head">
+        <h2 id="list-title">Listing a pet? Check its wait risk first</h2>
+        <p class="lead">
+          Fill in what you would put on the PetFinder.my listing. The score is computed on this device; nothing you type
+          is sent anywhere.
+        </p>
+      </div>
+
+      <form id="pet-form" class="pet-form" novalidate>
+        <fieldset>
+          <legend>The pet</legend>
+          <div class="grid">
+            <label>Name <span class="muted">(optional)</span>
+              <input name="name" maxlength="60" autocomplete="off">
+            </label>
+            <label>Type
+              <select name="type" required>
+                <option value="2">Cat</option>
+                <option value="1">Dog</option>
+              </select>
+            </label>
+            <label>Age in months
+              <input name="age" type="number" min="0" max="255" value="6" required>
+            </label>
+            <label>Gender
+              <select name="gender">
+                <option value="1">Male</option>
+                <option value="2">Female</option>
+                <option value="3">Group of pets, mixed</option>
+              </select>
+            </label>
+            <label>Main breed
+              <select name="breed1" id="breed1"></select>
+            </label>
+            <label>Second breed
+              <select name="breed2" id="breed2"></select>
+            </label>
+            <label>Main colour
+              <select name="color1" class="color-select" data-allow-none="false"></select>
+            </label>
+            <label>Second colour
+              <select name="color2" class="color-select" data-allow-none="true"></select>
+            </label>
+            <label>Third colour
+              <select name="color3" class="color-select" data-allow-none="true"></select>
+            </label>
+            <label>Size when grown
+              <select name="maturity">
+                <option value="1">Small</option>
+                <option value="2" selected>Medium</option>
+                <option value="3">Large</option>
+                <option value="4">Extra large</option>
+              </select>
+            </label>
+            <label>Fur length
+              <select name="fur">
+                <option value="1" selected>Short</option>
+                <option value="2">Medium</option>
+                <option value="3">Long</option>
+              </select>
+            </label>
+            <label>Health
+              <select name="health">
+                <option value="1" selected>Healthy</option>
+                <option value="2">Minor injury</option>
+                <option value="3">Serious injury</option>
+              </select>
+            </label>
+            <label>Vaccinated
+              <select name="vaccinated"><option value="1">Yes</option><option value="2" selected>No</option><option value="3">Not sure</option></select>
+            </label>
+            <label>Dewormed
+              <select name="dewormed"><option value="1">Yes</option><option value="2" selected>No</option><option value="3">Not sure</option></select>
+            </label>
+            <label>Spayed / neutered
+              <select name="sterilized"><option value="1">Yes</option><option value="2" selected>No</option><option value="3">Not sure</option></select>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>The listing</legend>
+          <div class="grid">
+            <label>Number of pets in this listing
+              <input name="quantity" type="number" min="1" max="20" value="1">
+            </label>
+            <label>Adoption fee (RM)
+              <input name="fee" type="number" min="0" max="3000" value="0">
+            </label>
+            <label>State
+              <select name="state" id="state"></select>
+            </label>
+            <label>Photos
+              <input name="photos" type="number" min="0" max="30" value="2">
+            </label>
+            <label>Videos
+              <input name="videos" type="number" min="0" max="10" value="0">
+            </label>
+            <label>Listings you have posted before
+              <select name="history">
+                <option value="0">This is my first</option>
+                <option value="1" selected>1 to 5</option>
+                <option value="2">More than 5</option>
+              </select>
+            </label>
+          </div>
+          <label class="full">Description
+            <textarea name="description" rows="5" maxlength="4000"
+              placeholder="Personality, health, habits, what kind of home would suit them..."></textarea>
+          </label>
+        </fieldset>
+        <!-- honeypot: real people never see or fill this -->
+        <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+        <button type="submit" class="btn primary">Check wait risk</button>
+      </form>
+
+      <div id="result" class="result" hidden aria-live="polite"></div>
+    </section>
+
+    <!-- How it works -->
+    <section id="how" aria-labelledby="how-title">
+      <div class="section-head">
+        <h2 id="how-title">How it works, and what it costs</h2>
+      </div>
+      <div class="how-grid">
+        <div>
+          <h3>The model</h3>
+          <p>
+            A LightGBM model trained on the 14,993 labelled listings of PetFinder.my's Adoption Prediction data predicts
+            whether a pet will still be waiting 100 days after listing. A small text model reads the description. Both were
+            validated on rescuers the model never saw during training, because that is how a new listing looks.
+          </p>
+          <ul class="facts" id="model-facts">
+            <li>ROC-AUC 0.762 on unseen rescuers (95% interval 0.747 to 0.778)</li>
+            <li>Of the 10% it ranks riskiest, 66% really waited 100+ days (28% at random)</li>
+            <li>Probabilities calibrated to within 2 points in every decile</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Where the money goes</h3>
+          <p>
+            A sponsor picks a pet and pays toward its care while it waits. The money goes to the rescuer listed on the pet's
+            page through the payment provider; this demo stops just before that step. Matched gifts from a business sponsor
+            are only credited for sessions that pass the bot checks below.
+          </p>
+          <p>
+            Each card's goal is the pet's expected time in care at RM 25 a week (an assumption to replace with real shelter
+            costs): 120 days times the wait risk, plus about 26 days times the chance of a normal adoption. In the
+            training data, a pet in the model's riskiest 10% spent about 5 more weeks in care than an average listing.
+          </p>
+        </div>
+        <div>
+          <h3>Running cost</h3>
+          <p>
+            The site is plain static files. The model is one JSON file (about 190 KB compressed) and scoring happens in the
+            visitor's browser, so there is no server and no per-request bill. On a free static host the cost is RM 0 per
+            1,000 users. Payment fees come out of each donation, not out of a shelter's budget.
+          </p>
+        </div>
+        <div>
+          <h3>Abuse checks</h3>
+          <p>
+            A hidden form field catches simple bots. Each session's click rhythm is checked: very fast or machine-regular
+            clicking, or two failed payments, flags the session. Flagged sessions can still donate, but their matched credit is
+            held for review. These rules come from the notebook's tests on a synthetic event log.
+          </p>
+          <p class="muted" id="session-status"></p>
+        </div>
+      </div>
+      <p class="muted small">
+        Limits: the training data is from around 2018-2019, so the model should be retrained on current listings before real
+        use. It under-states risk for first-time rescuers and ranks listings without photos poorly, so those are shown to a
+        volunteer instead of being scored on their own. Full method and validation are in the Kaggle notebook.
+      </p>
+    </section>
+  </main>
+
+  <!-- Simulated checkout -->
+  <dialog id="checkout" aria-labelledby="checkout-title">
+    <form method="dialog" id="checkout-form">
+      <h2 id="checkout-title">Sponsor <span id="co-name"></span></h2>
+      <p class="muted" id="co-goal"></p>
+      <fieldset class="amounts">
+        <legend>Amount</legend>
+        <label><input type="radio" name="amount" value="10"> RM 10</label>
+        <label><input type="radio" name="amount" value="25" checked> RM 25 <span class="muted">(one week of care)</span></label>
+        <label><input type="radio" name="amount" value="50"> RM 50</label>
+        <label>Other <input type="number" name="custom" min="5" max="1000" placeholder="RM" class="custom-amount"></label>
+      </fieldset>
+      <label class="check"><input type="checkbox" name="monthly"> Repeat monthly until adopted</label>
+      <div class="sandbox">
+        <strong>Sandbox payment.</strong> No card details are collected and no money moves.
+        <label class="check"><input type="checkbox" name="decline"> Simulate a declined payment</label>
+      </div>
+      <p id="co-error" class="alert" hidden></p>
+      <menu>
+        <button value="cancel" class="btn">Cancel</button>
+        <button value="pay" id="co-pay" class="btn primary">Sponsor (simulated)</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <footer class="wrap foot">
+    <p class="muted small">
+      Built for the PetFinder.my AI Fur Good hackathon. Code under MIT licence. Not affiliated with or endorsed by PetFinder.my.
+    </p>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -20,7 +20,7 @@ static host.
 | `test.html` | Re-scores the parity sample in your browser and checks it matches Python |
 
 The four generated files come from the notebook's Output tab:
-https://www.kaggle.com/code/ozalomarli/pet-finder-hackathon-ozal
+https://www.kaggle.com/code/ozalomarli/paws-in-waiting-long-stay-risk-model-and-validati
 
 ## Run locally
 

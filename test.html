@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paws in Waiting: browser parity test</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="wrap">
+    <section>
+      <h1>Browser parity test</h1>
+      <p class="lead">
+        The Kaggle notebook scored 300 synthetic listings in Python and saved the answers in
+        <code>parity_sample.json</code>. This page scores the same raw form entries with the site's own JavaScript
+        (feature building, text model, trees and calibration) and compares.
+      </p>
+      <p id="out">Running...</p>
+    </section>
+  </main>
+  <script type="module">
+    import { scoreForm } from './app.js';
+    const out = document.getElementById('out');
+    try {
+      const [model, sample] = await Promise.all(
+        ['long_stay_model.json', 'parity_sample.json'].map((p) => fetch(p).then((r) => r.json())));
+      const t0 = performance.now();
+      const diffs = sample.map((f) => ({ f, js: scoreForm(f, model), py: f.expected }))
+        .map((r) => ({ ...r, d: Math.abs(r.js - r.py) }));
+      const ms = (performance.now() - t0) / sample.length;
+      const worst = Math.max(...diffs.map((r) => r.d));
+      const ok = worst < 1e-4;
+      out.innerHTML = `<strong>${ok ? 'PASS' : 'FAIL'}</strong>: ${sample.length} listings, largest difference
+        ${worst.toExponential(2)} (tolerance 1e-4). Scoring took ${ms.toFixed(2)} ms per listing in this browser.`;
+      out.className = ok ? '' : 'alert';
+    } catch (e) {
+      out.textContent = `Could not run the test: ${e.message}`;
+      out.className = 'alert';
+    }
+  </script>
+</body>
+</html>

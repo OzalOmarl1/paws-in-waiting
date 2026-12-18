@@ -148,7 +148,7 @@ const DEMO_PETS = [
   { id: 'snow', name: 'Snow', type: 1, age: 6, breed1: 307, breed2: 0, gender: 2, color1: 7, color2: 0, color3: 0, maturity: 2, fur: 2,
     vaccinated: 1, dewormed: 1, sterilized: 2, health: 1, quantity: 1, fee: 0, state: 41326, photos: 5, videos: 1,
     description: 'Snow is a gentle, playful young dog who loves walks. Vaccinated and dewormed, friendly with other dogs and kids, toilet trained.' },
-  { id: 'litter-ipoh', name: 'Three kittens from Ipoh', type: 2, age: 1, breed1: 265, breed2: 0, gender: 3, color1: 2, color2: 1, color3: 0, maturity: 2, fur: 1,
+  { id: 'litter-ipoh', name: 'Three kittens from Ipoh', short: 'the kittens', type: 2, age: 1, breed1: 265, breed2: 0, gender: 3, color1: 2, color2: 1, color3: 0, maturity: 2, fur: 1,
     vaccinated: 2, dewormed: 2, sterilized: 2, health: 1, quantity: 3, fee: 0, state: 41330, photos: 6, videos: 1,
     description: 'Three cute kittens found in a box. Healthy, eating well, litter trained. Can be adopted together or separately.' },
   { id: 'hitam', name: 'Hitam', type: 1, age: 60, breed1: 307, breed2: 0, gender: 1, color1: 1, color2: 0, color3: 0, maturity: 3, fur: 1,
@@ -193,13 +193,20 @@ function renderQueue() {
         <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${goal.rm}" aria-valuenow="${got}"
              aria-label="Raised so far"><span style="width:${(share * 100).toFixed(0)}%"></span></div>
         <p class="small">RM ${got} of RM ${goal.rm} raised, about ${goal.weeks} weeks of care</p>
-        <button class="btn primary sponsor">Sponsor ${p.name.split(' ')[0]}</button>
+        <p class="small muted pledges"></p>
+        <button class="btn primary sponsor"></button>
       </div>`;
     // user-facing text goes in with textContent, never as HTML
     card.querySelector('h3').textContent = p.name;
     card.querySelector('.meta').textContent =
       `${p.type === 1 ? 'Dog' : 'Cat'} · ${ageText(p.age)} · ${stateName(p.state)}`;
     card.querySelector('.desc').textContent = p.description;
+    card.querySelector('.sponsor').textContent = `Sponsor ${p.short || p.name}`;
+    const e = ledger[p.id] || {};
+    const notes = [];
+    if (e.monthly) notes.push(`${e.monthly} monthly sponsor${e.monthly === 1 ? '' : 's'}`);
+    if (e.held) notes.push(`RM ${e.held} matched credit on hold for review`);
+    card.querySelector('.pledges').textContent = notes.join(' · ');
     card.querySelector('.sponsor').addEventListener('click', () => openCheckout(p, goal));
     cards.appendChild(card);
   }
@@ -259,18 +266,21 @@ function handleCheckout(ev) {
   }
 
   const signals = sessionSignals();
-  const entry = ledger[checkoutPet.id] || { total: 0, matched: 0, held: 0, gifts: 0 };
+  const monthly = Boolean(data.get('monthly'));
+  const entry = { total: 0, matched: 0, held: 0, gifts: 0, monthly: 0, ...ledger[checkoutPet.id] };
   entry.total += amount;
   entry.gifts += 1;
+  if (monthly) entry.monthly += 1;
   const matchLeft = Math.max(0, MATCH_PER_PET_RM - entry.matched - entry.held);
   const match = Math.min(matchLeft, amount);
   if (signals.flagged) entry.held += match; else { entry.matched += match; entry.total += match; }
   ledger[checkoutPet.id] = entry;
   writeLedger(ledger);
   renderQueue();
+  const repeat = monthly ? ' It repeats monthly until adoption (simulated).' : '';
   toast(signals.flagged
-    ? `Thank you! RM ${amount} recorded (sandbox). Matched credit is on hold for this session.`
-    : `Thank you! RM ${amount} recorded (sandbox)${match ? `, plus RM ${match} matched by a sponsor` : ''}.`);
+    ? `Thank you! RM ${amount} recorded (sandbox). Matched credit is on hold for this session.${repeat}`
+    : `Thank you! RM ${amount} recorded (sandbox)${match ? `, plus RM ${match} matched by a sponsor` : ''}.${repeat}`);
 }
 
 function showCheckoutError(el, msg) {
